@@ -10,6 +10,38 @@
 
 ---
 
+## 先选路线：只解 ICCID 锁，还是连 OpenWrt 一起刷？
+
+> 两条线互相独立：**模组**（ASR1903S，16 MiB flash，ThreadX RTOS）管 ICCID 白名单；
+> **主控**（MT7628，8/16 MiB flash）管 OpenWrt。只刷主控不修模组，SIM 仍会被模组禁用（掉卡）。
+
+### 路线 A：只想解除 ICCID 锁（主控系统不动）
+
+| 路线 | 做法 | 要拆机 | 状态 |
+|---|---|---|---|
+| **A1 编程器改 NV（推荐）** | CH341A 读模组 16 MiB flash → 把 `0x96E582` 的 `cfg` 从 `02` 改 `00`（跳过校验），或把 `0x96E000` entry0 号段改成当前卡号段 → 写回并校验 | 要（夹子/焊） | ✅ 实机验证 |
+| **A2 AT 通道（不拆机）** | `AT*REGRW` 读 `06B25758`，只把第 3 字节改成 `01` → `AT+MICCIDWL="begin"` → 可选重设号段 → `AT+MICCIDWL="end"` → `AT+RESET` | 不要 | ⚠️ 记录在案，未实机验证 |
+| **A3 不动模组** | 用原配 eSIM / 白名单号段内的卡，或找设备商改白名单 | 不要 | — |
+
+- 判据：`AT+CPIN?` 持续 `READY`，`AT+MICCIDWL?` 显示 `cfg:0`（A1）或 `cfg:2` + 新号段（A2）。
+- A1 地址只对 `AT_1903_V1R01_20260825 / OpenCPU 1.0.3.26060311` 这版模组固件成立。
+
+### 路线 B：解除 ICCID 锁 + 刷 OpenWrt
+
+1. **模组侧**：先走 A1（已验证）或 A2（不拆机），把 ICCID 锁解掉；
+2. **主控侧**：
+   - CH341A 整片写 **`k50_full_8M_openwrt25.12.6_final.bin`**（8 MiB 版，✅ 已验证）；16 MiB 的板子用 16M 版；
+   - 或原厂 OpenWrt 14.07 里 `sysupgrade -n -F <sysupgrade.bin>`（未实机验证）；
+3. **起系统后**：`network.wan.device=eth1`（5G 模组）、WiFi 配置、RAT 切换（`AT+MPSRAT`）→ 见 [docs/07](docs/07-固件使用说明.md)。
+
+| 目标 | 走法 |
+|---|---|
+| 只要 ICCID 解锁 | A1（拆机、已验证）或 A2（不拆机、未验证） |
+| ICCID 解锁 + OpenWrt | A1/A2 + 8M 全片镜像（已验证） |
+| 不想动硬件 | A2 或 A3 |
+
+---
+
 ## 一眼看懂
 
 | 项目 | 值 |
