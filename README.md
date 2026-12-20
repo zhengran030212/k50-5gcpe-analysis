@@ -35,6 +35,20 @@
 
 （以上为 x86 QEMU 预览 VM 截图；数字来自该 VM 的真实 ubus 数据）
 
+
+---
+
+## 可引导镜像（8M 全片）
+
+Gitee Release（CH341A 整片写入，8 MiB）：
+
+<https://gitee.com/zhengran_ssk/k50-5gcpe-analysis/releases/download/k50-8m-v25.12.6/k50_full_8M_openwrt25.12.6_final.bin>
+
+- SHA-256：`8ad7e6dc4a09a00f29acec2523afd35073f9a9618654814c3f6bd411c5b79b74`
+- `console=ttyS0,57600n8`（K50 调试口是 uartlite 0x10000c00；原厂 3.10 内核叫 ttyS1，主线编号为 ttyS0）
+- 写整片 0x0–0x7fffff，保留原 u-boot / Config / factory 前缀
+
+
 ---
 
 ## 目录

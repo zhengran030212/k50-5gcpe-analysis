@@ -28,7 +28,7 @@
 
 | 节点 | 内容 |
 |---|---|
-| `chosen.bootargs` | `console=ttyS1,57600n8` |
+| `chosen.bootargs` | `console=ttyS0,57600n8` |
 | `aliases` | `led-boot/led-failsafe/led-running/led-upgrade` → `led_status` |
 | `keys` | `reset`：GPIO 38，`KEY_RESTART`，低有效；`wlan`：GPIO 4，`KEY_RFKILL`，低有效 |
 | `leds` | `led-0`：GPIO 37，绿色，`LED_FUNCTION_STATUS`，低有效 |
@@ -47,7 +47,7 @@
 ### 2.3 其它
 
 - `&state_default`：`groups = "i2s", "i2c", "refclk", "wdt"` → `function = "gpio"`（释放 GPIO 0/4/37/38）；
-- `&uart1 { status = "okay"; }`（ttyS1 控制台）；
+- `&uart1 { status = "okay"; }`（默认禁用，调试串口实际在 uartlite/uart0 上，见下方“串口编号”）；
 - `&ethernet { nvmem-cells = <&macaddr_factory_28>; }`；
 - `&esw { mediatek,portmap = <0x2f>; mediatek,portdisable = <0x20>; }`（交换机端口 0-3 LAN，4 WAN，6@eth0）；
 - `&wmac { status = "okay"; nvmem-cells = <&eeprom_factory_0>; }`（MT7603 射频校准）。
@@ -62,6 +62,22 @@
 两条 `compatible`：`k50,k50-8m` / `k50,k50-16m`（都 fallback 到 `mediatek,mt7628an-soc`）。
 
 ---
+
+### 2.5 串口编号（重要坑）
+
+原厂 3.10 内核的启动日志：
+
+```
+serial8250: ttyS0 at MMIO 0x10000d00 (irq = 21) is a 16550A
+serial8250: ttyS1 at MMIO 0x10000c00 (irq = 20) is a 16550A   ← 原厂 console=ttyS1
+```
+
+即**原厂 ttyS1 是 0x10000c00（uartlite/uart0）**，调试串口物理上接在这路。
+
+主线 6.12 的 8250_of 编号顺序相反：`10000c00.uart0` → **ttyS0**，`10000d00.uart1` → ttyS1。
+所以新 DTS 的 bootargs 必须写 `console=ttyS0,57600n8`；写 ttyS1 的话，
+前段靠 MIPS early_printk（按 LCR 非零选 UART，仍是 0xc00）还能看到日志，
+等真正的 console 注册到 ttyS1（=0xd00）后输出就跑到没接线的 UART 上，看起来像“启动卡死”。
 
 ## 3. 设备定义（mt76x8.mk）
 

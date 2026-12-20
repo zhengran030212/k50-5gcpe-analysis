@@ -8,7 +8,7 @@
 
 / {
 	chosen {
-		bootargs = "console=ttyS1,57600n8";
+		bootargs = "console=ttyS0,57600n8";
 	};
 
 	aliases {
