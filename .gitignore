@@ -1,0 +1,8 @@
+*.bin
+*.img
+*.gz
+*.zip
+*.sha256
+.DS_Store
+._*
+__pycache__/

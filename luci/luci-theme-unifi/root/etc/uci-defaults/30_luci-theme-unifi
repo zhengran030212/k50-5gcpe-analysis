@@ -1,0 +1,17 @@
+#!/bin/sh
+
+# Register the UniFi theme. It is not made the active theme automatically:
+# select it in LuCI (System -> Language and Style) or set
+#   uci set luci.main.mediaurlbase=/luci-static/unifi
+#   uci commit luci
+
+changed=0
+
+if ! uci -q get luci.themes.UniFi >/dev/null 2>&1; then
+	uci set luci.themes.UniFi=/luci-static/unifi
+	changed=1
+fi
+
+[ "$changed" = 1 ] && uci commit luci
+
+exit 0

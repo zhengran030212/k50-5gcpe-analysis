@@ -1,0 +1,304 @@
+/* UniFi-style login page for LuCI — front-end only.
+ * Layout and measurements mirror the UDM Pro Max firmware's local login
+ * (unifi-portal 5.9.13-uos60.13), adapted to real LuCI auth fields.
+ */
+
+@font-face{
+  font-family:"UniFiInter";
+  src:url("inter-sub.woff2") format("woff2");
+  font-weight:100 900;
+  font-style:normal;
+  font-display:swap;
+}
+
+.u-login{
+  position:fixed;
+  inset:0;
+  z-index:10000;
+  display:flex;
+  width:100%;
+  height:100vh;
+  min-height:100vh;
+  overflow:auto;
+  background:#f4f5f6;
+  color:#212327;
+  font-family:"UniFiInter","UI Sans","PingFang SC","Hiragino Sans GB","Microsoft YaHei",Lato,Arial,sans-serif;
+  font-size:14px;
+  line-height:1.4;
+  text-align:left;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+.u-login *{box-sizing:border-box}
+.u-login img{max-width:100%;height:auto}
+.u-login button,.u-login input{font:inherit}
+.u-login button{cursor:pointer}
+
+.u-login-panel{
+  position:relative;
+  z-index:2;
+  flex:0 0 402px;
+  width:402px;
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:36px;
+  padding:65px;
+  background:#ffffff;
+}
+.u-login-logo{
+  width:100%;
+  height:28px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.u-login-logo img{display:block;width:auto;height:28px}
+
+.u-login-form{
+  width:100%;
+  display:flex;
+  flex-direction:column;
+  padding-top:12px;
+}
+
+.u-field{
+  position:relative;
+  height:30px;
+  margin:0 0 16px;
+}
+.u-label{
+  position:absolute;
+  left:0;
+  top:50%;
+  transform:translateY(-50%);
+  z-index:1;
+  display:block;
+  float:none;
+  width:auto;
+  margin:0;
+  padding:0;
+  border:0;
+  background:none;
+  text-align:left;
+  text-transform:none;
+  letter-spacing:0;
+  font-size:11px;
+  font-weight:400;
+  line-height:1.15;
+  color:#808893;
+  white-space:nowrap;
+  pointer-events:none;
+  transition:top .12s ease,font-size .12s ease,color .12s ease;
+}
+.u-input{
+  display:block !important;
+  width:100% !important;
+  height:30px !important;
+  min-height:0 !important;
+  margin:0 !important;
+  padding:0 !important;
+  border:0 !important;
+  border-radius:0 !important;
+  outline:0 !important;
+  background:transparent !important;
+  box-shadow:none !important;
+  color:#212327 !important;
+  font-size:11px !important;
+  font-weight:400 !important;
+  line-height:30px !important;
+  letter-spacing:0 !important;
+  appearance:none;
+  -webkit-appearance:none;
+  caret-color:#006eff;
+}
+.u-input:-webkit-autofill{
+  -webkit-text-fill-color:#212327;
+  transition:background-color 99999s ease-in-out 0s;
+}
+.u-field::after{
+  content:"";
+  position:absolute;
+  left:0;
+  right:0;
+  bottom:0;
+  height:1px;
+  background:#dee0e3;
+  pointer-events:none;
+  transition:background-color .12s ease;
+}
+.u-field:focus-within .u-label,
+.u-field.u-has-value .u-label{
+  top:-12px;
+  transform:none;
+  font-size:9px;
+  line-height:11px;
+}
+.u-field:focus-within .u-label{color:#006eff}
+.u-field:focus-within::after{background:#006eff}
+.u-field--password .u-input{padding-right:26px !important}
+
+.u-eye{
+  position:absolute;
+  right:0;
+  top:50%;
+  transform:translateY(-50%);
+  z-index:2;
+  display:grid;
+  place-items:center;
+  width:24px;
+  height:24px;
+  min-width:0;
+  margin:0;
+  padding:0;
+  border:0;
+  border-radius:4px;
+  background:transparent;
+  box-shadow:none;
+  color:#808893;
+  line-height:1;
+}
+.u-eye:hover{color:#50565e;background:transparent}
+.u-eye svg{
+  display:block;
+  width:16px;
+  height:16px;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.6;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+.u-eye .u-eye-open{display:none}
+.u-eye .u-eye-off{display:block}
+.u-eye.u-eye-on .u-eye-open{display:block}
+.u-eye.u-eye-on .u-eye-off{display:none}
+
+.u-login-alert{
+  margin:0 0 14px;
+  padding:10px 12px;
+  border-radius:6px;
+  background:#fdeced;
+  color:#a0262b;
+  font-size:11px;
+  line-height:16px;
+}
+.u-login-alert p{margin:0}
+.u-login-alert:empty{display:none}
+
+.u-extra{
+  margin:0 0 14px;
+  color:#50565e;
+  font-size:11px;
+  line-height:16px;
+}
+
+.u-submit{
+  position:relative;
+  display:flex !important;
+  align-items:center;
+  justify-content:center;
+  width:100%;
+  height:36px;
+  min-height:0;
+  margin:26px 0 0;
+  padding:0 16px;
+  border:0;
+  border-radius:4px;
+  background:#006eff;
+  box-shadow:none;
+  color:#ffffff;
+  font-size:13px;
+  font-weight:400;
+  line-height:24px;
+  letter-spacing:.25px;
+  text-align:center;
+  text-shadow:none;
+  transition:background-color .15s ease,transform .08s ease;
+}
+.u-submit:hover{background:#0058cc}
+.u-submit:active{transform:translateY(1px)}
+.u-submit:disabled{background:#99c5ff;color:rgba(255,255,255,.64)}
+.u-submit-dots{display:none;gap:4px}
+.u-submit.u-loading{pointer-events:none}
+.u-submit.u-loading .u-submit-label{opacity:0}
+.u-submit.u-loading .u-submit-dots{
+  position:absolute;
+  left:50%;
+  top:50%;
+  transform:translate(-50%,-50%);
+  display:flex;
+}
+.u-submit-dots i{
+  width:4px;
+  height:4px;
+  border-radius:50%;
+  background:#ffffff;
+  animation:uDot 1s infinite ease-in-out;
+}
+.u-submit-dots i:nth-child(2){animation-delay:.15s}
+.u-submit-dots i:nth-child(3){animation-delay:.3s}
+@keyframes uDot{
+  0%,80%,100%{opacity:.35;transform:scale(.8)}
+  40%{opacity:1;transform:scale(1)}
+}
+
+.u-login-foot{
+  margin-top:auto;
+  color:#b7bcc2;
+  font-size:11px;
+  line-height:16px;
+  letter-spacing:.01em;
+}
+
+.u-login-visual{
+  flex:1;
+  min-width:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:56px 56px 144px;
+  overflow:hidden;
+  background:#f4f5f6;
+}
+.u-login-visual-inner{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  width:100%;
+  max-width:500px;
+}
+.u-login-device{
+  display:block;
+  width:100%;
+  max-width:500px;
+  height:auto;
+  object-fit:contain;
+  user-select:none;
+  -webkit-user-drag:none;
+}
+.u-login-device-name{
+  margin:0;
+  color:#212327;
+  font-size:clamp(22px,2.22vw,32px);
+  font-weight:200;
+  line-height:1.15;
+  letter-spacing:-.01em;
+  text-align:center;
+  white-space:nowrap;
+}
+
+@media (max-width:900px){
+  .u-login-visual{display:none}
+  .u-login-panel{flex:1 1 auto;width:100%;padding:56px 28px;gap:32px}
+  .u-login-form{max-width:340px}
+  .u-login-logo{max-width:340px}
+}
+@media (max-width:520px){
+  .u-login-panel{padding:44px 22px;gap:28px}
+  .u-login-form{padding-top:10px}
+}
+@media (prefers-reduced-motion:reduce){
+  .u-login *{animation-duration:.001ms !important;transition-duration:.001ms !important}
+}
