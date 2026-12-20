@@ -20,7 +20,7 @@
 | 关键词 | 5G n78、USB ECM（`2c7c:6026`）+ CDC ACM（`/dev/ttyACM0`）、ICCID 白名单 |
 | 新系统 | **OpenWrt 25.12.6**（Linux 6.12.112），自写 DTS / 设备定义，8M 与 16M 两版 |
 | 界面 | UniFi 风格 LuCI 主题 + 实时仪表盘（数据来自 ubus/rpc） |
-| 当前状态 | 镜像已编译交付，待实机烧录验证（见 [docs/01](docs/01-项目交接.md)） |
+| 当前状态 | **8M 版已实机烧录验证**：启动 / WiFi / 5G / NAT 正常；单流 ~2 Mbps（疑似运营商限速，见 [docs/07](docs/07-固件使用说明.md)） |
 
 
 ---
@@ -42,7 +42,7 @@
 
 Gitee Release（CH341A 整片写入，8 MiB）：
 
-<https://gitee.com/zhengran_ssk/k50-5gcpe-analysis/releases/download/k50-8m-v25.12.6/k50_full_8M_openwrt25.12.6_final.bin>
+<https://gitee.com/causemyname/k50-5gcpe-analysis/releases/download/k50-8m-v25.12.6/k50_full_8M_openwrt25.12.6_final.bin>
 
 - SHA-256：`8ad7e6dc4a09a00f29acec2523afd35073f9a9618654814c3f6bd411c5b79b74`
 - `console=ttyS0,57600n8`（K50 调试口是 uartlite 0x10000c00；原厂 3.10 内核叫 ttyS1，主线编号为 ttyS0）
@@ -62,7 +62,8 @@ Gitee Release（CH341A 整片写入，8 MiB）：
 │   ├── 03-固件分析报告.md          主控侧 / 5G 模组侧 的分析结果与行为判定
 │   ├── 04-OpenWrt移植记录.md       DTS、设备定义、board.d、编译与产物
 │   ├── 05-UniFi界面移植.md         LuCI 主题 + 仪表盘 + 实时数据 + 缓存注意
-│   └── 06-排障与经验.md            踩过的坑和修复办法（照着做省几小时）
+│   ├── 06-排障与经验.md            踩过的坑和修复办法（照着做省几小时）
+│   └── 07-固件使用说明.md          8M 实机版：烧录、默认配置、5G AT、已知问题
 ├── openwrt/                       DTS 与源码改动（可直接打进 OpenWrt 25.12.6）
 │   ├── mt7628an_k50.dtsi
 │   ├── mt7628an_k50-8m.dts
@@ -89,7 +90,7 @@ Gitee Release（CH341A 整片写入，8 MiB）：
 2. 主控侧换成自建 **OpenWrt 25.12.6**（两版：8M / 16M flash），保留 `u-boot / Config / factory` 分区；
 3. 换一套 **UniFi 风格 LuCI 界面**，仪表盘接真实 ubus 数据。
 
-**验证**：固件编译通过、镜像尺寸在校验范围内；页面在 QEMU 虚拟机里跑通；实机烧录与驻网待办。
+**验证**：固件编译通过；QEMU 预览通过；**8M 版已实机烧录**：启动、WiFi、5G（n78/LTE）、NAT 均正常（见 [docs/07](docs/07-固件使用说明.md)）。
 
 ---
 
@@ -105,6 +106,7 @@ Gitee Release（CH341A 整片写入，8 MiB）：
 | 12-20 | 换 16 MiB 主控 Flash 后的 16M 版；16M 加 SQM、统计、ttyd、nlbwmon、UPnP、iperf3 等 |
 | 12-20 | UniFi 风格 LuCI 主题 + 仪表盘移植进两个镜像；仪表盘改为 ubus/rpc 实时数据 |
 | 12-20 | QEMU/KVM 预览 VM；UI 多轮修订（K50 Network / OpenWrt、双色环形图、新拓扑、OpenWrt 设置卡片） |
+| 12-20 | 8M 整片烧录实机验证：修 console 为 ttyS0、修 rootfs_data 首次启动、WiFi 开启、WAN 改 eth1（5G）、测速与制式切换 |
 
 ---
 
@@ -115,13 +117,17 @@ Gitee Release（CH341A 整片写入，8 MiB）：
 - 模组 NV 白名单问题定位 + 修复产物（镜像 + 回读校验）；
 - OpenWrt 25.12.6 两版镜像（8M / 16M）；
 - UniFi 风格 LuCI 主题 + 实时仪表盘（打进镜像，另附源码）；
-- x86 QEMU 预览 VM（可重跑，见教程 §14）。
+- x86 QEMU 预览 VM（可重跑，见教程 §14）；
+- **8M 版实机烧录验证**：启动（console=ttyS0）、jffs2 overlay、WiFi、5G（n78 / LTE 可切）、
+  WAN=eth1 的 DHCP 与 NAT、DNS 全部正常（详见 [docs/07](docs/07-固件使用说明.md)）。
 
-**未完成 / 待验证**
+**待办 / 已知问题**
 
-- 镜像**尚未在实机上烧录验证**；5G 驻网、吞吐、LED/按键、WAN 口位序需实机确认；
-- 模组 `dongle-mngr` / `at-mngr` 未移植到新系统，拨号与 AT 管理需另行处理；
-- 详见 [docs/01-项目交接.md](docs/01-项目交接.md) 的「待办」。
+- 吞吐只有单流 ~2 Mbps（4 流 ~8.5 Mbps），n78 与 LTE 满格时一样 → 疑似 SIM/运营商限速，待换机对比；
+- n78 室内信号弱（RSRP −107 ~ −109 dBm）；
+- 模组 `dongle-mngr` / `at-mngr` 未移植（RAT 切换用 AT 命令手工做）；
+- 16M 版未实机验证；有线 WAN 口（switch port 4）当前未承担 WAN；
+- 详见 [docs/01-项目交接.md](docs/01-项目交接.md) 与 [docs/07-固件使用说明.md](docs/07-固件使用说明.md)。
 
 ---
 
@@ -132,3 +138,4 @@ Gitee Release（CH341A 整片写入，8 MiB）：
 - **查结论**：看 [docs/03-固件分析报告.md](docs/03-固件分析报告.md)。
 - **改固件 / 改界面**：[docs/04](docs/04-OpenWrt移植记录.md)、[docs/05](docs/05-UniFi界面移植.md)。
 - **踩坑**：[docs/06-排障与经验.md](docs/06-排障与经验.md)。
+- **用固件**：[docs/07-固件使用说明.md](docs/07-固件使用说明.md)（烧录 / 默认配置 / 5G AT / 已知问题）。
